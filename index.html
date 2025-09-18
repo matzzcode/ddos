@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatzzC2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Custom scrollbar for a sleek look */
+        pre::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        pre::-webkit-scrollbar-thumb {
+            background-color: #3b82f6; /* Blue-500 */
+            border-radius: 4px;
+        }
+        pre::-webkit-scrollbar-track {
+            background-color: #1f2937; /* Gray-800 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-gray-800 rounded-xl shadow-2xl p-8 w-full max-w-lg border border-gray-700">
+        <h1 class="text-3xl font-bold text-center text-blue-300 mb-6 tracking-wide">MatzzC2</h1>
+
+        <div class="space-y-4">
+            <div>
+                <label for="target-input" class="block text-sm font-medium text-gray-300 mb-1">Target</label>
+                <input type="text" id="target-input" placeholder="https://example.com" 
+                       class="w-full px-4 py-2 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-200 placeholder-gray-400 transition duration-300 ease-in-out">
+            </div>
+            
+            <div>
+                <label for="time-input" class="block text-sm font-medium text-gray-300 mb-1">Time</label>
+                <input type="text" id="time-input" placeholder="60" 
+                       class="w-full px-4 py-2 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-200 placeholder-gray-400 transition duration-300 ease-in-out">
+            </div>
+
+            <button id="test-button" 
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition duration-300 ease-in-out transform hover:scale-105">
+                Send Attack
+            </button>
+        </div>
+
+        <div id="result-area" class="mt-6 hidden">
+            <h2 class="text-lg font-semibold text-blue-300 mb-2">Sukses Mengirim Serangan:</h2>
+            <pre class="bg-gray-700 p-4 rounded-lg overflow-x-auto text-sm text-gray-200 whitespace-pre-wrap leading-relaxed border border-gray-600 max-h-64"></pre>
+        </div>
+
+        <p id="error-message" class="mt-4 text-center text-red-500 text-sm hidden">
+            Harap isi semua kolom terlebih dahulu.
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('test-button').addEventListener('click', async () => {
+            const target = document.getElementById('target-input').value.trim();
+            const time = document.getElementById('time-input').value.trim();
+            const resultArea = document.getElementById('result-area');
+            const resultPre = resultArea.querySelector('pre');
+            const errorMessage = document.getElementById('error-message');
+
+            // Cek apakah input kosong
+            if (!target || !time) {
+                errorMessage.classList.remove('hidden');
+                resultArea.classList.add('hidden');
+                return;
+            } else {
+                errorMessage.classList.add('hidden');
+            }
+
+            // Tampilkan pesan loading
+            resultPre.textContent = 'Memuat...';
+            resultArea.classList.remove('hidden');
+
+            // Bangun URL API
+            const apiUrl = `/Matzz?target=${encodeURIComponent(target)}&port=443&time=${encodeURIComponent(time)}&methods=cf`;
+
+            try {
+                // Lakukan fetch ke API
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+
+                // Format JSON dan tampilkan
+                const formattedJson = JSON.stringify(data, null, 2);
+                resultPre.textContent = formattedJson;
+            } catch (error) {
+                // Tampilkan pesan error jika fetch gagal
+                resultPre.textContent = `Error: ${error.message}\nPastikan API berjalan dengan benar.`;
+                console.error('Error fetching data:', error);
+            }
+        });
+    </script>
+</body>
+</html>
